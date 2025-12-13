@@ -1,0 +1,52 @@
+import tkinter as tk
+from tkinter import messagebox
+from tkinter import PhotoImage
+import os
+from .ui_components import square_entry, modern_button
+import hashlib
+
+try:
+    from PIL import Image, ImageTk
+except ImportError:
+    Image = None
+    ImageTk = None
+
+# Initialize global variables
+commodities = []
+ADMIN_PASSWORD_HASH = hash_password("commodity123")
+
+def clear_frame():
+    for widget in root.winfo_children():
+        widget.destroy()
+
+def validate_email(email):
+    import re
+    pattern = r'^[\w\.-]+@[\w\.-]+\.\w+$'
+    return re.match(pattern, email) is not None
+
+def validate_phone(phone):
+    import re
+    pattern = r'^\+?1?\d{9,15}$'
+    return re.match(pattern, phone) is not None
+
+def validate_age(age):
+    try:
+        age_num = int(age)
+        return 0 < age_num < 150
+    except ValueError:
+        return False
+
+def hash_password(password):
+    """Secure password hashing using SHA-256."""
+    return hashlib.sha256(password.encode()).hexdigest()
+
+def validate_password(password):
+    if len(password) < 8:
+        return False, "Password must be at least 8 characters long"
+    if not any(c.isupper() for c in password):
+        return False, "Password must contain at least one uppercase letter"
+    if not any(c.islower() for c in password):
+        return False, "Password must contain at least one lowercase letter"
+    if not any(c.isdigit() for c in password):
+        return False, "Password must contain at least one number"
+    return True, ""
